@@ -29,6 +29,25 @@ resource "openwebui_oauth_client" "provider" {
   type        = var.oauth_client_type != "" ? var.oauth_client_type : null
 }
 
+resource "openwebui_tool_server" "mcp" {
+  count = var.mcp_server_url != "" ? 1 : 0
+
+  id        = "example-mcp"
+  type      = "mcp"
+  url       = var.mcp_server_url
+  name      = "Example MCP server"
+  auth_type = var.mcp_server_token != "" ? "bearer" : "none"
+  key       = var.mcp_server_token != "" ? var.mcp_server_token : null
+
+  access_grants = [
+    { principal_type = "user", principal_id = "*", permission = "read" },
+  ]
+}
+
+data "openwebui_tool_servers" "all" {
+  depends_on = [openwebui_tool_server.mcp]
+}
+
 data "openwebui_tool_server_verify" "server" {
   count = var.tool_server_url != "" ? 1 : 0
 
@@ -52,6 +71,19 @@ variable "apply_config_import" {
   type        = bool
   description = "Whether to apply the config import resource."
   default     = false
+}
+
+variable "mcp_server_url" {
+  type        = string
+  description = "MCP server URL to register as a tool server."
+  default     = ""
+}
+
+variable "mcp_server_token" {
+  type        = string
+  description = "Optional bearer token for the MCP server."
+  default     = ""
+  sensitive   = true
 }
 
 variable "oauth_client_url" {

@@ -36,7 +36,7 @@ func testAccToolServerVerifyDataSourceConfig() string {
 	authType := os.Getenv("OPENWEBUI_TOOL_SERVER_AUTH_TYPE")
 	key := os.Getenv("OPENWEBUI_TOOL_SERVER_KEY")
 	headersJSON := os.Getenv("OPENWEBUI_TOOL_SERVER_HEADERS_JSON")
-	configJSON := os.Getenv("OPENWEBUI_TOOL_SERVER_CONFIG_JSON")
+	serverType := os.Getenv("OPENWEBUI_TOOL_SERVER_TYPE")
 
 	authTypeLine := ""
 	if authType != "" {
@@ -50,12 +50,12 @@ func testAccToolServerVerifyDataSourceConfig() string {
 
 	headersLine := ""
 	if headersJSON != "" {
-		headersLine = fmt.Sprintf("  headers_json = %q\n", headersJSON)
+		headersLine = fmt.Sprintf("  headers = jsondecode(%q)\n", headersJSON)
 	}
 
-	configLine := ""
-	if configJSON != "" {
-		configLine = fmt.Sprintf("  config_json = %q\n", configJSON)
+	typeLine := ""
+	if serverType != "" {
+		typeLine = fmt.Sprintf("  type = %q\n", serverType)
 	}
 
 	return fmt.Sprintf(`%s
@@ -63,5 +63,5 @@ data "openwebui_tool_server_verify" "server" {
   url  = %q
   path = %q
 %s%s%s%s}
-`, testAccProviderConfig(), toolServerURL, toolServerPath, authTypeLine, keyLine, headersLine, configLine)
+`, testAccProviderConfig(), toolServerURL, toolServerPath, authTypeLine, keyLine, headersLine, typeLine)
 }

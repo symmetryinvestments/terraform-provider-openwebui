@@ -1,3 +1,15 @@
+## Unreleased
+
+### Added
+- `openwebui_tool_server` resource to manage individual tool server connections, including MCP servers. Supports bearer, session, system OAuth, and OAuth 2.1 (dynamic and static) authentication, access grants, headers, function name filters, icon URL, and "show in main menu". OAuth 2.1 clients are registered automatically.
+- `openwebui_tool_server` and `openwebui_tool_servers` data sources for reading tool server connections.
+- `openwebui_tool_server_verify` now exposes `tool_names` (MCP) and `response_json`, accepts `oauth_server_url` and `forward_cookies`, and no longer requires `path`.
+- `openwebui_oauth_client` now supports `client_secret`, `oauth_server_url`, and `oauth_scope`, and exposes `oauth_client_info`.
+
+### Changed (breaking)
+- `openwebui_tool_servers_config` connections now use the same first-class attributes as `openwebui_tool_server` (`id`, `name`, `headers`, `enable`, `access_grants`, `icon_url`, OAuth settings, and so on). The `headers_json`, `config_json`, and `info_json` attributes are removed. Existing state is refreshed automatically, but configurations must be updated.
+- `openwebui_tool_server_verify` takes `headers` as a map. The `headers_json`, `config_json`, and `info_json` attributes are removed.
+
 ## 2.7.2 - 2026-01-27
 
 ### Added

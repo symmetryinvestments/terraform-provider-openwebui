@@ -24,7 +24,8 @@ This page outlines which Open WebUI API areas are covered by the provider.
 * Config import (`openwebui_config_import`)
 * Admin configs:
   * Connections (`openwebui_connections_config`)
-  * Tool servers (`openwebui_tool_servers_config`)
+  * Tool servers, whole list (`openwebui_tool_servers_config`)
+* Tool servers / MCP servers, per connection (`openwebui_tool_server`)
   * Code execution (`openwebui_code_execution_config`)
   * Models (`openwebui_models_config`)
   * Suggestions (`openwebui_suggestions_config`)
@@ -42,6 +43,7 @@ This page outlines which Open WebUI API areas are covered by the provider.
 * Files (`openwebui_file`, `openwebui_files`)
 * Config export (`openwebui_config_export`)
 * Users (`openwebui_user`)
+* Tool servers / MCP servers (`openwebui_tool_server`, `openwebui_tool_servers`)
 * Tool server verification (`openwebui_tool_server_verify`)
 
 ## Notes
@@ -50,6 +52,8 @@ This page outlines which Open WebUI API areas are covered by the provider.
 * The suggestions config endpoint does not expose a read API, so state is maintained from the last apply.
 * Config export/import payloads can contain secrets; treat `config_json` as sensitive.
 * OAuth client registration is write-only; state is preserved from the last apply.
+* Tool server connections are stored as one list. `openwebui_tool_server` makes serialised read-modify-write updates to that list, so do not combine it with `openwebui_tool_servers_config`.
+* Terminal server connections (`/configs/terminal_servers`) are not yet covered.
 
 ## Not Yet Covered
 

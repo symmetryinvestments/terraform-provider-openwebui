@@ -37,11 +37,15 @@ resource "openwebui_oauth_client" "github" {
 * `url` (Required) – OAuth provider URL.
 * `client_id` (Required) – OAuth client identifier to register.
 * `client_name` (Optional) – Display name for the OAuth client.
-* `type` (Optional) – OAuth client type query parameter.
+* `type` (Optional) – OAuth client type query parameter (for example `mcp`). The client is registered as `<type>:<client_id>`.
+* `client_secret` (Optional, Sensitive) – Static client secret. When set, Open WebUI skips dynamic client registration.
+* `oauth_server_url` (Optional) – Authorization server URL for discovery, if it differs from `url`.
+* `oauth_scope` (Optional) – OAuth scope to request.
 
 ## Attribute Reference
 
 * `id` – OAuth client identifier (mirrors `client_id`).
+* `oauth_client_info` (Sensitive) – Encrypted client information returned by Open WebUI. You rarely need this. `openwebui_tool_server` registers MCP OAuth clients automatically.
 
 ## Notes
 
