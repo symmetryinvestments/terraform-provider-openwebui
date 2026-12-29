@@ -3,12 +3,14 @@ layout: resource
 page_title: "openwebui_tool_servers_config Resource"
 sidebar_current: docs-openwebui-resource-tool-servers-config
 description: |-
-  Manages Open WebUI tool server configuration.
+  Manages the complete list of Open WebUI tool server connections.
 ---
 
 # openwebui_tool_servers_config (Resource)
 
-Updates tool server connection settings in Open WebUI.
+Replaces the full list of tool server connections (OpenAPI and MCP) in Open WebUI. Connections not listed here are removed.
+
+~> To manage connections one at a time, or alongside connections created in the UI, use [`openwebui_tool_server`](tool_server.md) instead. Do not use both resources.
 
 ## Example Usage
 
@@ -18,8 +20,7 @@ Updates tool server connection settings in Open WebUI.
 resource "openwebui_tool_servers_config" "default" {
   connections = [
     {
-      url  = "https://tools.example.com"
-      path = "/openapi.json"
+      url = "https://tools.example.com"
     }
   ]
 }
@@ -31,17 +32,29 @@ resource "openwebui_tool_servers_config" "default" {
 resource "openwebui_tool_servers_config" "default" {
   connections = [
     {
+      id        = "tools"
       url       = "https://tools.example.com"
-      path      = "/openapi.json"
-      type      = "openapi"
+      path      = "openapi.json"
+      name      = "Tools"
       auth_type = "bearer"
       key       = var.tool_server_token
-      headers_json = jsonencode({
-        "x-client" = "terraform"
-      })
-      config_json = jsonencode({
-        timeout = 30
-      })
+      headers = {
+        "X-Client" = "terraform"
+      }
+    },
+    {
+      id           = "github"
+      type         = "mcp"
+      url          = "https://api.githubcopilot.com/mcp/"
+      name         = "GitHub"
+      icon_url     = "https://github.githubassets.com/favicons/favicon.svg"
+      show_in_menu = true
+      auth_type    = "oauth_2.1"
+
+      function_name_filter_list = "search_code,get_file_contents"
+      access_grants = [
+        { principal_type = "group", principal_id = "Engineering", permission = "read" },
+      ]
     }
   ]
 }
@@ -49,14 +62,11 @@ resource "openwebui_tool_servers_config" "default" {
 
 ## Argument Reference
 
-* `connections` (Required) – List of tool server connections.
-  * `url` (Required) – Base URL for the tool server.
-  * `path` (Required) – OpenAPI document path.
-  * `type` (Optional) – Connection type (for example `openapi`).
-  * `auth_type` (Optional) – Authentication type.
-  * `headers_json` (Optional) – JSON object of headers.
-  * `key` (Optional, Sensitive) – Authentication key.
-  * `config_json` (Optional) – JSON object with extra configuration.
+* `connections` (Required) – Tool server connections in display order. Each entry accepts the same arguments as the [`openwebui_tool_server`](tool_server.md) resource, except:
+  * `id` is optional (default `""`) because OpenAPI connections may omit it. MCP connections require it, and IDs must be unique.
+  * Changing `id` updates the entry in place instead of replacing the resource.
+
+Like the per-connection resource, this resource registers OAuth 2.1 clients automatically for connections that use `oauth_2.1` or `oauth_2.1_static` and don't set `oauth_client_info`.
 
 ## Attribute Reference
 
@@ -67,5 +77,5 @@ resource "openwebui_tool_servers_config" "default" {
 Tool servers config can be imported with any ID:
 
 ```bash
-terraform import openwebui_tool_servers_config.default tool_servers
+tofu import openwebui_tool_servers_config.default tool_servers
 ```

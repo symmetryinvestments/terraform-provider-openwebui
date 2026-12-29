@@ -19,25 +19,12 @@ type ImportConfigForm struct {
 
 // OAuthClientRegistrationForm registers an OAuth client.
 type OAuthClientRegistrationForm struct {
-	URL        string  `json:"url"`
-	ClientID   string  `json:"client_id"`
-	ClientName *string `json:"client_name,omitempty"`
-}
-
-// ToolServerConnection captures a tool server connection entry.
-type ToolServerConnection struct {
-	URL      string         `json:"url"`
-	Path     string         `json:"path"`
-	Type     *string        `json:"type,omitempty"`
-	AuthType *string        `json:"auth_type"`
-	Headers  any            `json:"headers,omitempty"`
-	Key      *string        `json:"key"`
-	Config   map[string]any `json:"config"`
-}
-
-// ToolServersConfigForm captures tool server configuration.
-type ToolServersConfigForm struct {
-	Connections []ToolServerConnection `json:"TOOL_SERVER_CONNECTIONS"`
+	URL            string  `json:"url"`
+	ClientID       string  `json:"client_id"`
+	ClientName     *string `json:"client_name,omitempty"`
+	ClientSecret   *string `json:"client_secret,omitempty"`
+	OAuthServerURL *string `json:"oauth_server_url,omitempty"`
+	OAuthScope     *string `json:"oauth_scope,omitempty"`
 }
 
 // CodeInterpreterConfigForm captures code execution configuration.
@@ -106,26 +93,6 @@ func (c *Client) GetConnectionsConfig(ctx context.Context) (*ConnectionsConfigFo
 func (c *Client) SetConnectionsConfig(ctx context.Context, form ConnectionsConfigForm) (*ConnectionsConfigForm, error) {
 	var resp ConnectionsConfigForm
 	if err := c.do(ctx, http.MethodPost, "configs/connections", nil, form, &resp); err != nil {
-		return nil, err
-	}
-
-	return &resp, nil
-}
-
-// GetToolServersConfig retrieves tool server configuration.
-func (c *Client) GetToolServersConfig(ctx context.Context) (*ToolServersConfigForm, error) {
-	var resp ToolServersConfigForm
-	if err := c.do(ctx, http.MethodGet, "configs/tool_servers", nil, nil, &resp); err != nil {
-		return nil, err
-	}
-
-	return &resp, nil
-}
-
-// SetToolServersConfig updates tool server configuration.
-func (c *Client) SetToolServersConfig(ctx context.Context, form ToolServersConfigForm) (*ToolServersConfigForm, error) {
-	var resp ToolServersConfigForm
-	if err := c.do(ctx, http.MethodPost, "configs/tool_servers", nil, form, &resp); err != nil {
 		return nil, err
 	}
 
@@ -241,11 +208,13 @@ func (c *Client) RegisterOAuthClient(ctx context.Context, form OAuthClientRegist
 	return resp, nil
 }
 
-// VerifyToolServer verifies tool server connectivity.
-func (c *Client) VerifyToolServer(ctx context.Context, connection ToolServerConnection) error {
-	if err := c.do(ctx, http.MethodPost, "configs/tool_servers/verify", nil, connection, nil); err != nil {
-		return err
+// VerifyToolServer verifies tool server connectivity and returns the raw
+// verification payload (OpenAPI data, MCP tool specs, or OAuth metadata).
+func (c *Client) VerifyToolServer(ctx context.Context, connection any) (map[string]any, error) {
+	var resp map[string]any
+	if err := c.do(ctx, http.MethodPost, "configs/tool_servers/verify", nil, connection, &resp); err != nil {
+		return nil, err
 	}
 
-	return nil
+	return resp, nil
 }

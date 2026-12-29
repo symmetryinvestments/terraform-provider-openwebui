@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -38,6 +39,10 @@ type Client struct {
 	baseURL    string
 	token      string
 	httpClient *http.Client
+
+	// toolServersMu serialises read-modify-write updates of the tool server
+	// connection list, which the API only exposes as a single document.
+	toolServersMu sync.Mutex
 }
 
 // NewClient constructs a new API client instance.

@@ -126,6 +126,7 @@ func (p *openWebUIProvider) Resources(_ context.Context) []func() resource.Resou
 		NewConfigImportResource,
 		NewConnectionsConfigResource,
 		NewToolServersConfigResource,
+		NewToolServerResource,
 		NewCodeExecutionConfigResource,
 		NewModelsConfigResource,
 		NewSuggestionsConfigResource,
@@ -149,5 +150,7 @@ func (p *openWebUIProvider) DataSources(_ context.Context) []func() datasource.D
 		NewUserDataSource,
 		NewUsersDataSource,
 		NewToolServerVerifyDataSource,
+		NewToolServerDataSource,
+		NewToolServersDataSource,
 	}
 }

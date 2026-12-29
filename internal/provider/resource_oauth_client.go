@@ -29,6 +29,11 @@ type oauthClientModel struct {
 	ClientID   types.String `tfsdk:"client_id"`
 	ClientName types.String `tfsdk:"client_name"`
 	Type       types.String `tfsdk:"type"`
+
+	ClientSecret    types.String `tfsdk:"client_secret"`
+	OAuthServerURL  types.String `tfsdk:"oauth_server_url"`
+	OAuthScope      types.String `tfsdk:"oauth_scope"`
+	OAuthClientInfo types.String `tfsdk:"oauth_client_info"`
 }
 
 // NewOAuthClientResource constructs a new OAuth client resource.
@@ -68,7 +73,25 @@ func (r *oauthClientResource) Schema(_ context.Context, _ resource.SchemaRequest
 			},
 			"type": schema.StringAttribute{
 				Optional:    true,
-				Description: "Optional OAuth client type query parameter.",
+				Description: "Optional OAuth client type query parameter (for example `mcp`). The client is registered as `<type>:<client_id>`.",
+			},
+			"client_secret": schema.StringAttribute{
+				Optional:    true,
+				Sensitive:   true,
+				Description: "Static client secret. When set, dynamic client registration is skipped and the static credentials are used.",
+			},
+			"oauth_server_url": schema.StringAttribute{
+				Optional:    true,
+				Description: "OAuth authorization server URL used for discovery, when it differs from `url`.",
+			},
+			"oauth_scope": schema.StringAttribute{
+				Optional:    true,
+				Description: "OAuth scope to request.",
+			},
+			"oauth_client_info": schema.StringAttribute{
+				Computed:    true,
+				Sensitive:   true,
+				Description: "Encrypted OAuth client information returned by Open WebUI. Store it in a tool server connection's `oauth_client_info`.",
 			},
 		},
 	}
@@ -168,6 +191,15 @@ func applyOAuthClientRegistration(ctx context.Context, apiClient *client.Client,
 		ClientID:   plan.ClientID.ValueString(),
 		ClientName: clientName,
 	}
+	if s, ok := knownString(plan.ClientSecret); ok {
+		form.ClientSecret = &s
+	}
+	if s, ok := knownString(plan.OAuthServerURL); ok {
+		form.OAuthServerURL = &s
+	}
+	if s, ok := knownString(plan.OAuthScope); ok {
+		form.OAuthScope = &s
+	}
 
 	var clientType *string
 	if !plan.Type.IsNull() && !plan.Type.IsUnknown() {
@@ -175,13 +207,18 @@ func applyOAuthClientRegistration(ctx context.Context, apiClient *client.Client,
 		clientType = &value
 	}
 
-	if _, err := apiClient.RegisterOAuthClient(ctx, form, clientType); err != nil {
+	resp, err := apiClient.RegisterOAuthClient(ctx, form, clientType)
+	if err != nil {
 		diags.AddError("Register OAuth client failed", err.Error())
 		return oauthClientModel{}, diags
 	}
 
 	state := plan
 	state.ID = types.StringValue(plan.ClientID.ValueString())
+	state.OAuthClientInfo = types.StringNull()
+	if info, ok := resp["oauth_client_info"].(string); ok && info != "" {
+		state.OAuthClientInfo = types.StringValue(info)
+	}
 
 	return state, diags
 }
